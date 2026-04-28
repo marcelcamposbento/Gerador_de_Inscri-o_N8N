@@ -1,0 +1,284 @@
+{
+  "name": "Projeto- Gerador de Inscrição",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "Gerador de Inscrição",
+        "formDescription": "Inscrição para city tour Floripa",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Nome",
+              "placeholder": "Informe seu nome"
+            },
+            {
+              "fieldLabel": "E-mail",
+              "fieldType": "email",
+              "placeholder": "Informe seu e-mail"
+            },
+            {
+              "fieldLabel": "Telefone",
+              "fieldType": "number",
+              "placeholder": "Informe seu telefone"
+            }
+          ]
+        },
+        "options": {
+          "buttonLabel": "Enviar"
+        }
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.5,
+      "position": [
+        -752,
+        0
+      ],
+      "id": "f26d8ec0-e245-4e99-9936-93c7e51bf7b8",
+      "name": "On form submission",
+      "webhookId": "657fe842-3408-4998-84cc-02e74d441261"
+    },
+    {
+      "parameters": {
+        "operation": "addToDate",
+        "magnitude": "={{ $now }}",
+        "duration": 7,
+        "outputFieldName": "validade_data",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dateTime",
+      "typeVersion": 2,
+      "position": [
+        -608,
+        -112
+      ],
+      "id": "6e1fb3ed-772f-4693-afa4-f8962e901066",
+      "name": "Date & Time"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "ed1581ea-d15d-4085-acb3-96a16697630e",
+              "name": "Nome",
+              "value": "={{ $('On form submission').item.json.Nome }}",
+              "type": "string"
+            },
+            {
+              "id": "24e1281e-6a51-42e2-8831-9240cf583a1d",
+              "name": "E-mail",
+              "value": "={{ $('On form submission').item.json['E-mail'] }}",
+              "type": "string"
+            },
+            {
+              "id": "6f32adaf-69c1-485a-acec-30d2451a6ead",
+              "name": "Telefone",
+              "value": "={{ $('On form submission').item.json.Telefone }}",
+              "type": "number"
+            },
+            {
+              "id": "752f5f44-2c44-4b01-94da-7c9183d749c7",
+              "name": "Data Atual",
+              "value": "={{ $now.format('dd/LL/yyyy') }}",
+              "type": "string"
+            },
+            {
+              "id": "8f18b8e7-2a46-4bb9-9282-1f30dd1c9856",
+              "name": "validade_data",
+              "value": "={{ $json.validade_data.toDateTime().format('dd/LL/yyyy') }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -448,
+        16
+      ],
+      "id": "56540f8d-b201-48cf-8c40-2d0316c959c5",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "operation": "copy",
+        "fileId": {
+          "__rl": true,
+          "value": "1rQ-asbNVHgZt3mvHvQcuDVOTgZXboSaloxIRp9qiIsU",
+          "mode": "list",
+          "cachedResultName": "Proposta+Turismo(1)",
+          "cachedResultUrl": "https://docs.google.com/document/d/1rQ-asbNVHgZt3mvHvQcuDVOTgZXboSaloxIRp9qiIsU/edit?usp=drivesdk"
+        },
+        "name": "=Ingresso - {{ $json.Nome }} - {{ $json['Data Atual'] }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        -288,
+        -112
+      ],
+      "id": "32fc9fab-4d35-47d9-8b8d-db09c0fa2fb3",
+      "name": "Copy file",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "ZqLA4QQQFGMAiEb5",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentURL": "={{ $json.id }}",
+        "actionsUi": {
+          "actionFields": [
+            {
+              "action": "replaceAll",
+              "text": "[nome_cliente]",
+              "replaceText": "={{ $('Edit Fields').item.json.Nome }}"
+            },
+            {
+              "action": "replaceAll",
+              "text": "[data_atual]",
+              "replaceText": "={{ $('Edit Fields').item.json['Data Atual'] }}"
+            },
+            {
+              "action": "replaceAll",
+              "text": "[email_cliente]",
+              "replaceText": "={{ $('Edit Fields').item.json['E-mail'] }}"
+            },
+            {
+              "action": "replaceAll",
+              "text": "[data_validade]",
+              "replaceText": "={{ $('Edit Fields').item.json.validade_data }}"
+            },
+            {
+              "action": "replaceAll",
+              "text": "[telefone_cliente]",
+              "replaceText": "={{ $('Edit Fields').item.json.Telefone.toString() }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.googleDocs",
+      "typeVersion": 2,
+      "position": [
+        -128,
+        0
+      ],
+      "id": "053808d2-b548-4049-bdf6-f8a746115b5d",
+      "name": "Update a document",
+      "credentials": {
+        "googleDocsOAuth2Api": {
+          "id": "AlvFP81Ka8NHURI0",
+          "name": "Google Docs account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "download",
+        "fileId": {
+          "__rl": true,
+          "value": "={{ $json.documentId }}",
+          "mode": "id"
+        },
+        "options": {
+          "googleFileConversion": {
+            "conversion": {
+              "docsToFormat": "application/pdf"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        32,
+        -112
+      ],
+      "id": "c74635bf-a78b-4933-8846-48b26cf6322b",
+      "name": "Download file",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "ZqLA4QQQFGMAiEb5",
+          "name": "Google Drive account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "Date & Time",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Date & Time": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Copy file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Copy file": {
+      "main": [
+        [
+          {
+            "node": "Update a document",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update a document": {
+      "main": [
+        [
+          {
+            "node": "Download file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "8451b3a0-f9a0-4fb0-97c5-601561acc6a3",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "1b109bb57244e4956a8ca5fadb6f79a63eb16f7d472680d3ac7d626a61a75009"
+  },
+  "id": "LjQiZMxsIt0Fzx8H",
+  "tags": []
+}
